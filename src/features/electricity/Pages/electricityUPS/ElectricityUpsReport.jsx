@@ -119,7 +119,6 @@ function ElectricityUpsReport() {
   const findDepartment = permission?.departments?.[0]?.id;
   const hasDepartmentFilterAccess =
     permission?.isGlobalAccess === false && permission?.departments?.length > 0;
-  console.log(hasDepartmentFilterAccess);
 
   const isSuperAdmin = profile?.data?.identityRoles?.some(
     (p) => p.roleId === 'cfa79204-d797-4241-8630-55fcc1b2f721'
@@ -128,10 +127,10 @@ function ElectricityUpsReport() {
     (p) => p.roleId === '5e6bcab8-bb18-482f-9805-477ac64fa209'
   );
 
-  const hasEditAccess =
-    (canEdit && profile?.data?.id === selectedReport?.createdBy) ||
-    (canEdit && isSupervisor) ||
-    isSuperAdmin;
+  // const hasEditAccess =
+  //   (canEdit && profile?.data?.id === selectedReport?.createdBy) ||
+  //   (canEdit && isSupervisor) ||
+  //   isSuperAdmin;
 
   const { data: companyData } = useGetCompanies({
     departmentId: findDepartment,
@@ -143,7 +142,7 @@ function ElectricityUpsReport() {
     'انتخاب شرکت',
     selectedCompanyId
   );
-  const activeCompanyId = selectedCompanyId;
+  const activeCompanyId = selectedCompanyId || findCompany;
 
   const {
     data: electricity,

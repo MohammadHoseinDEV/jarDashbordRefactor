@@ -14,6 +14,7 @@ import {
   ComboboxOptions,
 } from '@headlessui/react';
 import { IoCloseSharp } from 'react-icons/io5';
+import { useGetAllSignatureStepsProductionEngineeringForms } from '../../../../productionEngineering/Api/ProductionEngineeringSignature';
 
 function UserSignature({ isModalOpen, selectedUser, onClose }) {
   const [form, setForm] = useState({
@@ -48,9 +49,12 @@ function UserSignature({ isModalOpen, selectedUser, onClose }) {
 
   const { data: menus } = useGetMenu();
   const { data: signature } = useGetPermissionSignature(selectedUser?.id);
+  // مراحل امضاء
+  const stepsElectricity = useGetAllSignatureSteps();
+  const stepsProduction = useGetAllSignatureStepsProductionEngineeringForms();
 
-  const stepsByMenuName = useGetAllSignatureSteps();
-
+  const stepsByMenuName = { ...stepsElectricity, ...stepsProduction };
+  // -----------------------------------------------------------------------------------
   const menuById = useMemo(() => {
     const map = {};
     const walk = (list) =>

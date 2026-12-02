@@ -64,4 +64,5 @@ export const MENU_URL = {
   // productionEngineering
 
   PROCESS_VALIDATION_INQUERY: 'process-validation',
+  IS_PROCESS_INSTRUCTION: 'isProcess-instruction',
 };

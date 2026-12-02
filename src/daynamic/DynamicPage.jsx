@@ -179,6 +179,10 @@ const ProcessValidation = lazy(
   () =>
     import('../features/productionEngineering/pages/processValidationInquiry/ProcessValidation')
 );
+const IsProcessInstruction = lazy(
+  () =>
+    import('../features/productionEngineering/pages/isProcessInstruction/IsProcessInstruction')
+);
 
 const pagesMap = {
   [MENU_URL.ADMIN_MENUS]: AdminMenus,
@@ -234,6 +238,7 @@ const pagesMap = {
   [MENU_URL.LOADING_PRODUCTS]: LoadingProducts,
   // Production Engineering
   [MENU_URL.PROCESS_VALIDATION_INQUERY]: ProcessValidation,
+  [MENU_URL.IS_PROCESS_INSTRUCTION]: IsProcessInstruction,
 };
 
 export default function DynamicPage() {

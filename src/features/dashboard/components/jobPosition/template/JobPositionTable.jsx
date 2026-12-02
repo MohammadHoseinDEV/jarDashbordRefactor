@@ -27,6 +27,7 @@ function JobPositionTable({ job, canEdit, canDelete, openEdit, openDelete }) {
             </th>
           </tr>
         </thead>
+        
         <tbody>
           {job?.items?.map((e, index) => {
             return (

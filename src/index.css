@@ -18,6 +18,8 @@
   --breakpoint-11xl: 5000px;
 }
 
+/* font-[AvenirLTProMedium] */
+
 /* text-xs      → 0.75rem  (12px)
 text-sm      → 0.875rem (14px)
 text-base    → 1rem     (16px) ← پیش‌فرض
@@ -59,7 +61,7 @@ input[type='number']::-webkit-inner-spin-button {
    
   }
    .input-date{
-      @apply  w-full rounded-xl 4xl:text-[20px] 4xl:placeholder:text-[20px] bg-white/5 p-3 text-[18px]  text-white outline-none placeholder:font-[SamimBold] 
+      @apply  w-full rounded-xl md:placeholder:text-[12px] border border-white/10 4xl:text-[20px] 4xl:placeholder:text-[20px] bg-white/5 p-3 text-[18px]  text-white outline-none placeholder:font-[samim] 
     }
 
     .btn-submit{
@@ -75,5 +77,6 @@ input[type='number']::-webkit-inner-spin-button {
     }
   
 }
+
 
 

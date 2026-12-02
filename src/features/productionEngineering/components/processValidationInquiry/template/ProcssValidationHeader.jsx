@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
-import { FaClipboardList, FaHashtag } from 'react-icons/fa';
+import { FaCheck, FaClipboardList, FaHashtag } from 'react-icons/fa';
 import { FiBell, FiCalendar, FiSearch } from 'react-icons/fi';
 import { getToday, toShamsi } from '../../../../../Time/date';
-import { MdNoteAdd } from 'react-icons/md';
-import { TbReport } from 'react-icons/tb';
+import { MdEngineering, MdNoteAdd } from 'react-icons/md';
+import { TbFilter2Search, TbReport } from 'react-icons/tb';
+import { Tooltip } from 'react-tooltip';
+
+import {
+  Combobox,
+  ComboboxButton,
+  ComboboxInput,
+  ComboboxOptions,
+  ComboboxOption,
+} from '@headlessui/react';
+import { FaXmark } from 'react-icons/fa6';
 
 function ProcssValidationHeader({
   process,
@@ -12,11 +22,22 @@ function ProcssValidationHeader({
   canCreate,
   openCreate,
   totalCount,
+  hasDepartmentFilterAccess,
+  company,
+  setSelectedCompanyId,
+  counts,
 }) {
   const [openFilterMobile, setOpenFilterMobile] = useState(false);
 
+  const resetSigns = {
+    isRequesterSigned: null,
+    isQCSupervisorSigned: null,
+    isFinalProductionSupervisorSigned: null,
+    isFactoryManagerSigned: null,
+  };
+
   return (
-    <div className="w-full">
+    <div className="w-full print:hidden">
       {/* Title & Deatails */}
       <div className="mx-2 mt-1 flex items-center justify-between border-b border-white/30 pb-2">
         {/* Title */}
@@ -42,12 +63,12 @@ function ProcssValidationHeader({
             </span>
             <span className="font-[SamimBold] text-[12px]">تاریخ ویرایش :</span>
             <span className="font-[AvenirLTProMedium] text-[12px]">
-              1401/10/15
+              1405/09/02
             </span>
           </p>
           <p className="space-x-1 text-[12px]">
             <span className="font-[SamimBold]">شماره ویرایش :</span>
-            <span className="font-[AvenirLTProMedium]">01</span>
+            <span className="font-[AvenirLTProMedium]">02</span>
           </p>
           <p className="space-x-1 text-[12px]">
             <span className="font-[SamimBold]">کد سند :</span>
@@ -74,23 +95,67 @@ function ProcssValidationHeader({
             </p>
           </button>
         </div>
-        <div className="4xl:mx-2 flex items-center space-x-2"></div>
-        {/* <div className="flex items-center justify-end space-x-2 pt-2 pl-5 opacity-0">
-                                  <button className="flex items-center justify-center rounded-[10px] bg-[#0e1117] px-4 py-2 text-[13px] text-white/70">
-                                    <FaDownload />
-                                    <span className="pr-2">خروجی اکسل</span>
-                                  </button>
-                                  <button className="flex items-center justify-center rounded-[10px] bg-[#f35714] px-4 py-2 text-[13px] text-white">
-                                    <FaFilter />
-                                    <span className="pr-2">فیلتر پیشرفته</span>
-                                  </button>
-                                </div> */}
+        <div className="4xl:mx-2 flex items-center space-x-2">
+          {!hasDepartmentFilterAccess && (
+            <div className="rounded-xl border border-white/10 text-[14px] font-semibold text-[Vazirmatn]">
+              <Combobox
+                immediate
+                value={company?.selected}
+                onChange={(value) => setSelectedCompanyId(value?.id ?? null)}
+                onClose={() => company?.setSearch('')}
+              >
+                <div className="relative">
+                  <ComboboxInput
+                    displayValue={(c) => (c?.id ? c.name : '')}
+                    onChange={(e) => company?.setSearch(e.target.value)}
+                    placeholder="انتخاب  شرکت..."
+                    autoComplete="off"
+                    className="w-80 rounded-xl bg-white/5 p-3 font-[Vazirmatn] text-white outline-none placeholder:text-white/50"
+                  />
+                  <ComboboxButton className="absolute inset-y-0 left-0 px-3 text-white/70">
+                    ▾
+                  </ComboboxButton>
+                </div>
+                <ComboboxOptions
+                  modal={false}
+                  anchor="bottom"
+                  className="no-scrollbar z-999 max-h-60 w-(--input-width) rounded-xl bg-black/95 p-1 shadow-lg ring-1 ring-white/10 [--anchor-gap:8px]"
+                >
+                  {company?.filtered?.length === 0 ? (
+                    <div className="p-3 text-white/70">موردی پیدا نشد</div>
+                  ) : (
+                    company?.filtered?.map((c) => (
+                      <ComboboxOption
+                        key={c.id ?? 'empty'}
+                        value={c}
+                        className="cursor-pointer rounded-lg p-3 text-white data-focus:bg-white/10 data-selected:bg-white/15"
+                      >
+                        {c.name}
+                      </ComboboxOption>
+                    ))
+                  )}
+                </ComboboxOptions>
+              </Combobox>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* data reports */}
-      <div className="mt-1 hidden grid-cols-3 gap-2 space-x-2 md:mx-2 md:grid">
+      <div className="mt-1 hidden grid-cols-5 gap-2 space-x-2 md:mx-2 md:grid">
+        {/* allReport */}
         <div
-          onClick={() => setFilter((f) => ({ ...f, status: 'all', page: 1 }))}
+          onClick={() =>
+            setFilter((f) => ({
+              ...f,
+
+              isRequesterSigned: null,
+              isQCSupervisorSigned: null,
+              isFinalProductionSupervisorSigned: null,
+              isFactoryManagerSigned: null,
+              page: 1,
+            }))
+          }
           className="flex cursor-pointer rounded-[10px] border border-[#be4615]/50 transition-all delay-100 duration-200 ease-in-out hover:scale-105 md:py-1 2xl:py-2"
         >
           <div className="4xl:p-3 4xl:text-[30px] my-auto p-2 md:p-2 md:text-[16px] 2xl:text-[18px]">
@@ -101,10 +166,114 @@ function ProcssValidationHeader({
           <p className="my-auto border-l-2 border-[#f35714]/70 md:h-10 2xl:h-13"></p>
           <div className="my-auto px-2">
             <p className="font-[AvenirLTProHeavy] font-extrabold text-white md:text-xl 2xl:text-2xl">
-              {totalCount}
+              {counts?.all}
             </p>
-            <p className="4xl:text-[20px] text-white/60 md:text-sm 2xl:text-lg">
+            <p className="4xl:text-xl text-white/60 md:text-sm 2xl:text-sm">
               کل گزارش ها
+            </p>
+          </div>
+        </div>
+        <div
+          onClick={() =>
+            setFilter((f) => ({
+              ...f,
+              ...resetSigns,
+              isRequesterSigned: true,
+              isQCSupervisorSigned: true,
+              isFinalProductionSupervisorSigned: true,
+              isFactoryManagerSigned: true,
+              page: 1,
+            }))
+          }
+          className="flex cursor-pointer rounded-[10px] border border-[#a6e3a1]/50 py-2 transition-all delay-100 duration-200 ease-in-out hover:scale-105 max-2xl:py-1"
+        >
+          <div className="5xl:p-3 5xl:text-[30px] my-auto p-2 text-[20px] max-lg:p-2 max-lg:text-[15px]">
+            <p className="5xl:size-15 flex size-11 items-center justify-center rounded-[10px] bg-[#1e2625]/25 text-[#a6e3a1] max-2xl:size-8 max-lg:size-8">
+              <FaCheck />
+            </p>
+          </div>
+          <p className="my-auto h-13 border-l-2 border-[#a6e3a1] max-2xl:h-10"></p>
+          <div className="my-auto px-2">
+            <p className="font-[AvenirLTProHeavy] text-[25px] font-extrabold text-white">
+              {counts?.confirmed}
+            </p>
+            <p className="5xl:text-[20px] text-[11px] text-white/60 max-2xl:text-[12px] max-lg:pb-2 max-lg:text-[10px]">
+              فرم های تایید شده
+            </p>
+          </div>
+        </div>
+        <div className="flex cursor-pointer rounded-[10px] border border-red-500 py-2 transition-all delay-100 duration-200 ease-in-out hover:scale-105 max-2xl:py-1">
+          <div className="5xl:p-3 5xl:text-[30px] my-auto p-2 text-[20px] max-lg:p-2 max-lg:text-[15px]">
+            <p className="flex size-11 items-center justify-center rounded-[10px] bg-[#251d26]/25 text-red-500 max-2xl:size-8 max-lg:size-8">
+              <FaXmark />
+            </p>
+          </div>
+          <p className="my-auto h-13 border-l-2 border-red-500 max-2xl:h-10"></p>
+          <div className="my-auto px-2">
+            <p className="font-[AvenirLTProHeavy] text-[25px] font-extrabold text-white">
+              {/* {allPendingRequerst} */}
+            </p>
+            <p className="5xl:text-[18px] text-[11px] text-white/60 max-2xl:text-center max-2xl:text-[10px] max-lg:pb-2 max-lg:text-[10px]">
+              این فیلتر باید از سمت بک هدلش شود و بعد اعمال شود فرم های بدون
+              امضاء سرپرست تولید
+            </p>
+          </div>
+        </div>
+        <div
+          onClick={() =>
+            setFilter((f) => ({
+              ...f,
+              ...resetSigns,
+              isRequesterSigned: true,
+              isQCSupervisorSigned: false,
+              isFinalProductionSupervisorSigned: false,
+              isFactoryManagerSigned: false,
+              page: 1,
+            }))
+          }
+          className="flex cursor-pointer rounded-[10px] border border-yellow-400 py-2 transition-all delay-100 duration-200 ease-in-out hover:scale-105 max-2xl:py-1"
+        >
+          <div className="5xl:p-3 5xl:text-[30px] my-auto p-2 text-[20px] max-lg:p-2 max-lg:text-[15px]">
+            <p className="text-yellborder-yellow-400 flex size-11 items-center justify-center rounded-[10px] bg-[#251d26]/25 max-2xl:size-8 max-lg:size-8">
+              <FaXmark />
+            </p>
+          </div>
+          <p className="my-auto h-13 border-l-2 border-yellow-400 max-2xl:h-10"></p>
+          <div className="my-auto px-2">
+            <p className="font-[AvenirLTProHeavy] text-[25px] font-extrabold text-white">
+              {counts?.qc}
+            </p>
+            <p className="5xl:text-[18px] text-[11px] text-white/60 max-2xl:text-center max-2xl:text-[10px] max-lg:pb-2 max-lg:text-[10px]">
+              فرم های بدون امضاء سرپرست QC
+            </p>
+          </div>
+        </div>
+        <div
+          onClick={() =>
+            setFilter((f) => ({
+              ...f,
+              ...resetSigns,
+              isRequesterSigned: true,
+              isQCSupervisorSigned: true,
+              isFinalProductionSupervisorSigned: true,
+              isFactoryManagerSigned: false,
+              page: 1,
+            }))
+          }
+          className="flex cursor-pointer rounded-[10px] border border-gray-600 py-2 transition-all delay-100 duration-200 ease-in-out hover:scale-105 max-2xl:py-1"
+        >
+          <div className="5xl:p-3 5xl:text-[30px] my-auto p-2 text-[20px] max-lg:p-2 max-lg:text-[15px]">
+            <p className="5xl:size-15 text-graborder-gray-600 flex size-11 items-center justify-center rounded-[10px] bg-[#262627]/25 max-2xl:size-8 max-lg:size-8">
+              <FaXmark />
+            </p>
+          </div>
+          <p className="my-auto h-13 border-l-2 border-gray-600 max-2xl:h-10"></p>
+          <div className="my-auto px-2">
+            <p className="font-[AvenirLTProHeavy] text-[25px] font-extrabold text-white">
+              {counts?.factory}
+            </p>
+            <p className="5xl:text-[16px] text-[11px] text-white/60 max-2xl:text-center max-2xl:text-[10px] max-lg:pb-2 max-lg:text-[10px]">
+              فرم های بدون امضاء مدیریت
             </p>
           </div>
         </div>
@@ -120,57 +289,8 @@ function ProcssValidationHeader({
             لیست گزارشات
           </p>
         </div>
-        <div className="col-span-2 flex items-center space-x-3 py-2">
-          {/* <div className="flex items-center space-x-2 rounded-[10px] border border-white/20 bg-[#07090f] px-2 text-white/50">
-            <p
-              onClick={() => setFilterStatus('all')}
-              className={`my-1 cursor-pointer rounded-[10px] px-4 py-1 transition-all duration-200 ease-out ${
-                filterStatus === 'all'
-                  ? 'scale-108 bg-[#f35714] text-white'
-                  : 'scale-100 hover:text-white'
-              } `}
-            >
-              همه
-            </p>
-
-            <p
-              onClick={() => {
-                setFilterStatus('confirmed');
-              }}
-              className={`my-1 cursor-pointer rounded-[10px] px-4 py-1 transition-all duration-200 ease-out ${
-                filterStatus === 'confirmed'
-                  ? 'scale-108 bg-[#f35714] text-white'
-                  : 'scale-100 hover:text-white'
-              } `}
-            >
-              امضاء شده
-            </p>
-            <p
-              onClick={() => {
-                setFilterStatus('pending');
-              }}
-              className={`my-1 cursor-pointer rounded-[10px] px-4 py-1 transition-all duration-200 ease-out ${
-                filterStatus === 'pending'
-                  ? 'scale-108 bg-[#f35714] text-white'
-                  : 'scale-100 hover:text-white'
-              } `}
-            >
-              درانتظار
-            </p>
-            <p
-              onClick={() => {
-                setFilterStatus('unSign');
-              }}
-              className={`my-1 cursor-pointer rounded-[10px] px-4 py-1 transition-all duration-200 ease-out ${
-                filterStatus === 'unSign'
-                  ? 'scale-108 bg-[#f35714] text-white'
-                  : 'scale-100 hover:text-white'
-              } `}
-            >
-              بدون امضاء
-            </p>
-          </div> */}
-          <div>
+        <div className="relative col-span-2 flex items-center">
+          <div className="relative">
             <input
               type="text"
               value={filter.search}
@@ -180,12 +300,58 @@ function ProcssValidationHeader({
               }}
               className="4xl:py-3.5 4xl:placeholder:text-[20px] 4xl:w-[60vh] rounded-[10px] border border-white/20 bg-white/5 py-3 pr-2 placeholder:pr-2 placeholder:text-white/50 md:w-[30vh] md:text-xs 2xl:w-[50vh] 2xl:pr-2 2xl:text-sm"
             />
+            <span
+              data-tooltip-id="filter-tip"
+              data-tooltip-content="فیلتر پیشرفته"
+              className="absolute top-1/2 left-1 hidden -translate-y-1/2 cursor-pointer rounded-full p-2 text-lg transition-all delay-100 duration-150 hover:bg-white/10"
+            >
+              <TbFilter2Search />
+            </span>
+
+            <Tooltip
+              id="filter-tip"
+              place="top"
+              positionStrategy="fixed"
+              className="z-100! rounded-lg! bg-[#2a2a2a]! px-2! py-1! font-[Vazirmatn]! text-xs!"
+            />
           </div>
         </div>
       </div>
 
       {/* Mobile */}
       <div className="mx-2 mt-2 md:hidden">
+        <div className="my-3 rounded-[10px] border border-[#3a35a0] bg-linear-to-l from-[#201c66] to-[#1d1952] p-2">
+          {/* Logo & Title Mobile */}
+          <div className="flex items-center space-x-2">
+            <p className="rounded-[10px] bg-[#4f46e5] p-2">
+              <MdEngineering />
+            </p>
+            <p className="text-[15px] font-bold">
+              فرم استعلام صحه گذاری فرایند
+            </p>
+          </div>
+          {/* Details Report */}
+          <div className="mt-2 grid grid-cols-3 gap-3">
+            <p className="flex flex-col items-center justify-center rounded-[10px] bg-[#343181] py-2">
+              <span className="text-[11px] font-bold text-[#5e7ef8]">
+                کد سند
+              </span>
+              <span className="text-[] font-[AvenirLTProMedium]">F0714</span>
+            </p>
+            <p className="flex flex-col items-center justify-center rounded-[10px] bg-[#343181] py-2">
+              <span className="text-[11px] font-bold text-[#5e7ef8]">
+                شماره ویرایش
+              </span>
+              <span className="font-[AvenirLTProMedium]">02</span>
+            </p>
+            <p className="flex flex-col items-center justify-center rounded-[10px] bg-[#343181] py-2">
+              <span className="text-[11px] font-bold text-[#5e7ef8]">
+                تاریخ ویرایش
+              </span>
+              <span className="font-[AvenirLTProMedium]">1405/09/02</span>
+            </p>
+          </div>
+        </div>
         {/* Search input */}
         <div className="relative my-2 grid grid-cols-3 gap-2">
           <div className="col-span-2">

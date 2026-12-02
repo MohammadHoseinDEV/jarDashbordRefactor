@@ -10,7 +10,6 @@ function clamp(n, min, max) {
 }
 
 function normalizeHHmm(value) {
-  // Accept "H:mm" / "HH:mm" / "" / null
   if (!value) return '';
   const m = String(value).match(/^(\d{1,2}):(\d{1,2})$/);
   if (!m) return '';
@@ -22,7 +21,7 @@ function normalizeHHmm(value) {
 export default function TimePickerInput({
   name,
   value,
-  onChange, // (name, "HH:mm") => void  OR  ("HH:mm") => void
+  onChange,
   placeholder = 'ساعت',
   minuteStep = 5,
   label,
@@ -64,8 +63,6 @@ export default function TimePickerInput({
   const commit = (next) => {
     const v = normalizeHHmm(next);
     if (typeof onChange === 'function') {
-      // Support both signatures:
-      // onChange("HH:mm") or onChange(name, "HH:mm")
       if (name) onChange(name, v);
       else onChange(v);
     }
@@ -77,7 +74,6 @@ export default function TimePickerInput({
     commit(v);
   };
 
-  // Close on outside click + ESC
   useEffect(() => {
     if (!open) return;
 
@@ -108,7 +104,6 @@ export default function TimePickerInput({
       const rect = root.getBoundingClientRect();
       const viewportH = window.innerHeight;
 
-      // if popup isn't measured yet, assume around this size
       const popupH = popupRef.current?.offsetHeight ?? 340;
 
       const spaceBelow = viewportH - rect.bottom;
@@ -120,7 +115,6 @@ export default function TimePickerInput({
       setPlacement(next);
     };
 
-    // after popup is rendered, measure it
     requestAnimationFrame(calcPlacement);
 
     window.addEventListener('resize', calcPlacement);
@@ -133,7 +127,7 @@ export default function TimePickerInput({
   }, [open]);
 
   const baseInput =
-    'w-full rounded-xl bg-white/5 px-3 py-3 font-[AvenirLTProMedium] placeholder:font-[Vazirmatn]  text-[18px] text-white outline-none ' +
+    'w-full rounded-xl bg-white/5 px-3 mt-1 py-3 border border-white/10 font-[AvenirLTProMedium] placeholder:font-[Vazirmatn]  text-[18px] text-white outline-none ' +
     'placeholder:text-white/50 focus:bg-white/15';
 
   return (
@@ -154,7 +148,6 @@ export default function TimePickerInput({
           onFocus={() => !disabled && setOpen(true)}
           onClick={() => !disabled && setOpen(true)}
           onChange={(e) => {
-            // allow typing; commit only when valid HH:mm
             const next = e.target.value;
             setDraft(next);
             const normalized = normalizeHHmm(next);

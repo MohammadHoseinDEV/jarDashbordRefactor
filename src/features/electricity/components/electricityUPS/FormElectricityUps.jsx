@@ -30,6 +30,7 @@ function FormElectricityUps({
   setOpenFormReport,
   selectedReport,
 }) {
+  console.log(selectedReport);
   const { userInfo } = useSelector((state) => state.auth);
 
   const [selectedExecutor, setSelectedExecutor] = useState(null);

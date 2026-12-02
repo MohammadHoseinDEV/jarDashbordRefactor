@@ -3,29 +3,41 @@ import React, { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import z from 'zod';
 import FormValidationJsx from '../template/FormValidationJsx';
+import {
+  useCreateProcessvalidation,
+  useUpdateProcessValidation,
+} from '../../../Api/processValidation';
+import { useGetFullAccess } from '../../../../../hooks/auth/authApi';
+import { normalizeTime } from '../../../../../Time/date';
 
 const validSchema = z
   .object({
     companyId: z.string(),
     formDate: z.string().min(1, 'وارد کردن تاریخ الزامی است'),
     productionLine: z.coerce.number().min(1, 'وارد کردن شماره خط الزامی است'),
-    productName: z.string().min(1, 'لطفا نام محصول را انتخاب کنید'),
+    productName: z.string().optional(),
     changeoverDate: z.string().min(1, 'وارد کردن تاریخ الزامی است'),
     validationStartTime: z.string().min(1, 'وارد کردن ساعت شروع الزامی است'),
     validationEndTime: z.string().min(1, 'وارد کردن ساعت پایان الزامی است'),
     validationDate: z.string().min(1, 'وارد کردن تاریخ صحه گذاری الزامی است'),
-    warmupDuration: z.string().min(1, 'وارد کردن مقدار طول گرمخانه الزامی است'),
-    deviationDuration: z
-      .string()
+    warmupDuration: z.coerce
+      .number()
+      .min(1, 'وارد کردن زمان طول گرمخانه الزامی است'),
+    deviationDuration: z.coerce
+      .number()
       .min(1, 'وارد کردن مدت زمان انحراف الزامی است'),
+    annealingChainSpeed: z.coerce
+      .number()
+      .min(1, 'وارد کردن سرعت زنجیر گرمخانه الزامی است'),
     isValidationTimeApproved: z.boolean(),
     delayReason1: z.string().optional(),
     delayReason2: z.string().optional(),
     delayReason3: z.string().optional(),
     testResults: z.array(
       z.object({
+        id: z.string().optional(),
         parameter: z.string().min(1, 'پارامتر الزامی است'),
-        result: z.string().min(1, 'نتیجه الزامی است'),
+        result: z.boolean(),
         description: z.string().optional(),
       })
     ),
@@ -95,22 +107,29 @@ function FormValidation({ isModalOpen, selectedValidation, onClose }) {
         productionLine: selectedValidation?.productionLine ?? 0,
         productName: selectedValidation?.productName ?? '',
         changeoverDate: selectedValidation?.changeoverDate ?? '',
-        validationStartTime: selectedValidation?.validationStartTime ?? '',
-        validationEndTime: selectedValidation?.validationEndTime ?? '',
+        validationStartTime: normalizeTime(
+          selectedValidation?.validationStartTime ?? ''
+        ),
+        validationEndTime: normalizeTime(
+          selectedValidation?.validationEndTime ?? ''
+        ),
         validationDate: selectedValidation?.validationDate ?? '',
         warmupDuration: selectedValidation?.warmupDuration ?? '',
         deviationDuration: selectedValidation?.deviationDuration ?? '',
+        annealingChainSpeed: selectedValidation?.annealingChainSpeed ?? '',
         isValidationTimeApproved: selectedValidation?.isValidationTimeApproved,
         delayReason1: selectedValidation?.delayReason1 ?? '',
         delayReason2: selectedValidation?.delayReason2 ?? '',
         delayReason3: selectedValidation?.delayReason3 ?? '',
         testResults: selectedValidation?.testResults?.length
           ? selectedValidation?.testResults?.map((s) => ({
+              id: s?.id,
               parameter: s?.parameter ?? '',
               result: s?.result ?? null,
               description: s?.description ?? '',
             }))
           : {
+              id: '',
               parameter: resultName?.name ?? '',
               result: null,
               description: '',
@@ -126,7 +145,37 @@ function FormValidation({ isModalOpen, selectedValidation, onClose }) {
     reset(initialState);
   };
 
-  const submitHandler = () => {};
+  const { data: pro, isLoading: profileLoading } = useGetFullAccess();
+  const findCompany = pro?.companies?.find((c) => c.id);
+
+  const createValidation = useCreateProcessvalidation();
+  const updateValidation = useUpdateProcessValidation();
+
+  const submitHandler = (data) => {
+    const payload = {
+      ...data,
+      companyId: findCompany?.id,
+      validationStartTime: data.validationStartTime + ':00',
+      validationEndTime: data.validationEndTime + ':00',
+    };
+
+    if (!selectedValidation)
+      return createValidation.mutate(payload, {
+        onSuccess: () => {
+          closeHandler();
+        },
+      });
+    else {
+      return updateValidation.mutate(
+        { id: selectedValidation?.id, data: payload },
+        {
+          onSuccess: () => {
+            closeHandler();
+          },
+        }
+      );
+    }
+  };
 
   return (
     <div

@@ -18,6 +18,7 @@ function CompanyTable({
   const companies = company?.companies || [];
   const departments = dep?.departments || [];
 
+  
   return (
     <div>
       <div className="mt-2 hidden md:block">

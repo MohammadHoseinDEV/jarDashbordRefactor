@@ -35,7 +35,8 @@ export const useGetAllControlChecklistReport = ({ companyId } = {}) => {
     queryFn: async () => {
       const res = await axios.get(`${BASE_API}/simple`, {
         headers: { Authorization: `Bearer ${token}` },
-        params: { companyId },
+        params: { companyId },http://localhost:5273/api/form-signatures/forms
+
       });
       return res.data;
     },
