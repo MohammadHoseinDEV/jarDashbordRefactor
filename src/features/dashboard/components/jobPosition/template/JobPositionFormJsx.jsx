@@ -111,6 +111,7 @@ function JobPositionFormJsx({
                   shouldDirty: true,
                 })
               }
+              
               onClose={() => jobPosition?.setSearch('')}
             >
               <div className="relative mt-1">

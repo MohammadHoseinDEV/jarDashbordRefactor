@@ -7,20 +7,35 @@ import API_HOST from '../../../../API/api';
 const BASE_API = `${API_HOST}:5258/api/Products`;
 
 // GET Products
-const useGetProducts = ({ page, pageSize, search } = {}) => {
+const useGetProducts = ({ page, pageSize, search, companyId } = {}) => {
   const { token } = useSelector((state) => state.auth);
 
   const getProducts = useQuery({
-    queryKey: ['products', token, page, pageSize, search],
+    queryKey: ['products', token, page, pageSize, search, companyId],
     queryFn: async () => {
       const res = await axios.get(`${BASE_API}`, {
         headers: { Authorization: `Bearer ${token}` },
-        params: { page, pageSize, search },
+        params: { page, pageSize, search, companyId },
       });
       return res.data;
     },
   });
   return getProducts;
+};
+
+export const useGetProductsAll = ({ companyId } = {}) => {
+  const { token } = useSelector((state) => state.auth);
+
+  return useQuery({
+    queryKey: ['products-all', token, companyId],
+    queryFn: async () => {
+      const res = await axios.get('http://localhost:5258/api/ProductsAll', {
+        headers: { Authorization: `Bearer ${token}` },
+        params: { companyId },
+      });
+      return res.data;
+    },
+  });
 };
 
 // POST Products

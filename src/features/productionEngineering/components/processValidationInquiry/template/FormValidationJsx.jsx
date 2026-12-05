@@ -21,6 +21,7 @@ function FormValidationJsx({
     formState: { errors, isSubmitting },
   } = useFormContext();
 
+  
   const isValidationTimeApproved = watch('isValidationTimeApproved');
 
   const { fields } = useFieldArray({ control, name: 'testResults' });

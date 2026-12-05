@@ -74,6 +74,7 @@ function CompanyFormJsx({
               {`* ${errors?.name?.message}`}
             </p>
           )}
+          
         </div>
         <div className="relative mt-5">
           <label htmlFor="code">کد شرکت</label>

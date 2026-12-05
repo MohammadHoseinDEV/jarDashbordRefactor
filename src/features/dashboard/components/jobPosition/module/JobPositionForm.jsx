@@ -65,6 +65,7 @@ function JobPositionForm({ isModalOpen, selectedJob, onClose }) {
       reset(initialState);
     }
   }, [isModalOpen, selectedJob, reset]);
+  
   // -------------------------------------------------------
   const { data: job } = useJobPositions({ pageSize: 999999999 });
   const { data: companyData } = useGetCompanies({ pageSize: 999999999 });
@@ -88,6 +89,7 @@ function JobPositionForm({ isModalOpen, selectedJob, onClose }) {
     'انتخاب دپارتمان',
     watch('departmentId')
   );
+  
 
   // --------------------closeHandler-----------------------------------
   const closeHandler = () => {
